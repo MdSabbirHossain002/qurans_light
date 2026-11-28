@@ -58,7 +58,7 @@ const extractDominantColor = (imageUrl, callback) => {
 
       else callback(null);
 
-    } catch (e) { callback(null); }
+    } catch { callback(null); }
 
   };
 
@@ -67,6 +67,18 @@ const extractDominantColor = (imageUrl, callback) => {
 };
 
 
+
+const chooseRandomVerse = (versesData, category) => {
+  const filteredVerses =
+    category === "All"
+      ? versesData
+      : versesData.filter((verse) => verse.category === category);
+
+  if (filteredVerses.length === 0) return null;
+
+  const randomIndex = Math.floor(Math.random() * filteredVerses.length);
+  return filteredVerses[randomIndex];
+};
 
 export default function Home({ language }) {
 
@@ -138,45 +150,23 @@ export default function Home({ language }) {
 
 
 
-  // ✅ আয়াত চেঞ্জ হলে থিম কালার ম্যাজিক ট্রিগার হবে
-
   useEffect(() => {
-
-    if (currentVerse) {
-
-      if (currentVerse.theme_color) {
-
-        setThemeColor(hexToRgb(currentVerse.theme_color)); // নতুন আয়াতের সরাসরি কালার
-
-      } else if (currentVerse.bg_image) {
-
-        extractDominantColor(currentVerse.bg_image, (color) => {
-
-          setThemeColor(color || "16, 185, 129"); // পুরোনো আয়াতের ছবি স্ক্যান
-
-        });
-
-      }
-
+    if (currentVerse?.bg_image && !currentVerse.theme_color) {
+      extractDominantColor(currentVerse.bg_image, (color) => {
+        setThemeColor(color || "16, 185, 129");
+      });
     }
-
   }, [currentVerse]);
 
-
+  const activeThemeColor = currentVerse?.theme_color
+    ? hexToRgb(currentVerse.theme_color)
+    : themeColor;
 
   const pickRandomVerse = (versesData, category) => {
+    const verse = chooseRandomVerse(versesData, category);
 
-    let filteredVerses = versesData;
-
-    if (category !== "All") filteredVerses = versesData.filter(v => v.category === category);
-
-   
-
-    if (filteredVerses.length > 0) {
-
-      const randomIndex = Math.floor(Math.random() * filteredVerses.length);
-
-      setCurrentVerse(filteredVerses[randomIndex]);
+    if (verse) {
+      setCurrentVerse(verse);
 
       setIsPlaying(false);
 
@@ -188,7 +178,9 @@ export default function Home({ language }) {
 
       }
 
-    } else setCurrentVerse(null);
+    } else {
+      setCurrentVerse(null);
+    }
 
   };
 
@@ -258,7 +250,7 @@ export default function Home({ language }) {
 
                 // 🎨 Dynamic Button Background
 
-                style={activeCategory === category ? { backgroundColor: `rgb(${themeColor})`, boxShadow: `0 4px 15px rgba(${themeColor}, 0.5)` } : {}}
+                style={activeCategory === category ? { backgroundColor: `rgb(${activeThemeColor})`, boxShadow: `0 4px 15px rgba(${activeThemeColor}, 0.5)` } : {}}
 
               >
 
@@ -288,11 +280,11 @@ export default function Home({ language }) {
 
             style={{
 
-              backgroundColor: `rgba(${themeColor}, 0.3)`,
+              backgroundColor: `rgba(${activeThemeColor}, 0.3)`,
 
-              borderColor: `rgba(${themeColor}, 0.5)`,
+              borderColor: `rgba(${activeThemeColor}, 0.5)`,
 
-              boxShadow: `0 0 15px rgba(${themeColor}, 0.2)`
+              boxShadow: `0 0 15px rgba(${activeThemeColor}, 0.2)`
 
             }}
 
@@ -328,7 +320,7 @@ export default function Home({ language }) {
 
               className="w-2.5 h-2.5 rounded-full"
 
-              style={{ backgroundColor: `rgb(${themeColor})`, boxShadow: `0 0 10px rgba(${themeColor}, 0.8)` }}
+              style={{ backgroundColor: `rgb(${activeThemeColor})`, boxShadow: `0 0 10px rgba(${activeThemeColor}, 0.8)` }}
 
             ></span>
 
@@ -354,7 +346,7 @@ export default function Home({ language }) {
 
               className="flex items-center justify-center w-14 h-14 rounded-full text-white transition-all hover:scale-110 duration-500"
 
-              style={{ backgroundColor: `rgb(${themeColor})`, boxShadow: `0 8px 25px rgba(${themeColor}, 0.6)` }}
+              style={{ backgroundColor: `rgb(${activeThemeColor})`, boxShadow: `0 8px 25px rgba(${activeThemeColor}, 0.6)` }}
 
             >
 
